@@ -136,11 +136,12 @@ $('asp').onclick=()=>{setAsp(!aspOn);note(aspOn?'الشوارع المسفلتة
 $('base').onclick=()=>{setBase((bi+1)%bases.length);note(bases[bi].n,1500)};
 
 const rend=L.canvas({tolerance:12,padding:.3});
+map.createPane('pipePane').style.zIndex=370;const pRend=L.canvas({pane:'pipePane',padding:.3});
 map.createPane('zonePane').style.zIndex=350;
 map.createPane('aspPane').style.zIndex=380;
 const aspLayer=L.layerGroup();{const ar=L.canvas({pane:'aspPane',padding:.3});
   (NET.asp||[]).forEach(p=>{const pts=[];for(let i=0;i<p.length;i+=2)pts.push([p[i],p[i+1]]);
-    L.polyline(pts,{pane:'aspPane',renderer:ar,color:'#208000',weight:9,opacity:.6,lineCap:'round',interactive:false}).addTo(aspLayer)})}
+    L.polyline(pts,{pane:'aspPane',renderer:ar,color:'#1f8a2e',weight:3.5,opacity:1,lineCap:'butt',interactive:false}).addTo(aspLayer)})}
 let aspOn=ls.get('mhAsp',true);
 function setAsp(v){aspOn=v;ls.set('mhAsp',v);if(v)aspLayer.addTo(map);else map.removeLayer(aspLayer);$('asp').classList.toggle('on',v)}
 setAsp(aspOn);
@@ -149,7 +150,7 @@ function drawZone(){if(zLayer){map.removeLayer(zLayer);zLayer=null}
   const Z=NET.zp&&NET.zp[zone];if(!zone||!Z)return;
   zLayer=L.polygon(Z.p,{pane:'zonePane',renderer:zRend,interactive:false,color:Z.c,weight:2.5,opacity:.9,fillColor:Z.c,fillOpacity:.28}).addTo(map)}
 NET.ln.forEach(([c,f,p])=>{const pts=[];for(let i=0;i<p.length;i+=2)pts.push([p[i],p[i+1]]);
-  L.polyline(pts,{renderer:rend,color:PIPE,weight:3,opacity:.95,dashArray:f?'6 5':null,interactive:false}).addTo(map)});
+  L.polyline(pts,{pane:'pipePane',renderer:pRend,color:PIPE,weight:3,opacity:.95,dashArray:f?'6 5':null,interactive:false}).addTo(map)});
 const M=NET.mh.map(([n,lat,lon,d,z])=>({n,d,z:z||0,ll:L.latLng(lat,lon)}));
 let zone=ls.get('mhZone',0);
 const byName=new Map(M.map(m=>[m.n,m]));
